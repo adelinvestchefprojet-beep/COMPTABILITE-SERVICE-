@@ -59,7 +59,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const F=n=>Math.round(+n||0).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+' FCFA';
 const today=()=>new Date().toISOString().slice(0,10);
 /* === À REMPLIR : Supabase > Project Settings > API === */
-const SBU='',SBK='';
+const SBU='https://duusktfyqtbdemzcvxkm.supabase.co',SBK='sb_publishable_jthcyoqF2wbwQcfND5x8Kw_T0KnGDGF';
 const sb=SBU&&window.supabase?supabase.createClient(SBU,SBK):null;
 const MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],MS=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
 const SN=['Payé','Partiel','En attente','En retard'],bd=s=>`<span class="b b${s}">${SN[s]}</span>`;
