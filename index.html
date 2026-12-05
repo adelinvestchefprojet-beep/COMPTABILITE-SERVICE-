@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b2a6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cité Port 2"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Gestionnaire Cité Port 2</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -66,10 +71,12 @@ td:last-child:has(.btn){display:block}td:last-child .btn{width:100%}
 #mo .w{max-width:none;border-radius:18px 18px 0 0;padding:20px 16px 0;max-height:90vh;max-height:90dvh}
 #mo .w>.row:last-child,#mo .w>.btn:last-child{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(12px + env(safe-area-inset-bottom));margin-top:4px;border-top:1px solid var(--line)}
 }
+#ob{background:#c76b00;color:#fff;text-align:center;font-size:13px;font-weight:600;padding:6px 12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{#nv,#hb,.chips,.btn{display:none!important}#top{background:#fff;color:#000;position:static}main{padding-bottom:10px}}
 </style></head><body>
 <header id="top"><img src="logo.png" alt="Port autonome de Dakar" onerror="this.style.display='none'"><div class="t"><h1>GESTIONNAIRE CITÉ PORT 2</h1><small>Solidarité · Transparence · Développement</small></div><div id="hb"></div></header>
+<div id="ob" hidden>📴 Hors connexion — dernières données enregistrées sur ce téléphone (lecture seule)</div>
 <nav id="nv" aria-label="Navigation principale"></nav>
 <main id="v"><div class="empty">Chargement…</div></main>
 <div id="mo" hidden></div>
@@ -83,23 +90,26 @@ const SBU='https://duusktfyqtbdemzcvxkm.supabase.co',SBK='sb_publishable_jthcyoq
 const sb=SBU&&window.supabase?supabase.createClient(SBU,SBK):null;
 const MN=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'],MS=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
 const SN=['Payé','Partiel','En attente','En retard'],bd=s=>`<span class="b b${s}">${SN[s]}</span>`;
-let P=null,S={m:[],p:[],e:[],l:[]},Y=new Date().getFullYear(),Mo=new Date().getMonth()+1,view='home',staff=false,who='',q='',fs='';
+let OFF=false,IP=null,P=null,S={m:[],p:[],e:[],l:[]},Y=new Date().getFullYear(),Mo=new Date().getMonth()+1,view='home',staff=false,who='',q='',fs='';
 const ym=(y,m)=>y+'-'+String(m).padStart(2,'0');
 const dueOf=(y,m,d)=>ym(y,m)+'-'+String(Math.min(d,new Date(y,m,0).getDate())).padStart(2,'0');
 const stOf=(v,a,y,m)=>v>=a?0:v>0?1:(today()>dueOf(y,m,P.settings.due_day)?3:2);
 const amtOf=m=>+m.amount||+P.settings.amount;
 const emp=t=>`<div class="empty">${t}</div>`;
 const ck=r=>{if(r.error)throw r.error;return r.data};
-const MSG=e=>{const m=String(e&&e.message||'');return /duplicate|unique/i.test(m)?'Cette information existe déjà (numéro ou référence de paiement).':/row-level|permission|policy/i.test(m)?"Vous n'avez pas le droit de faire cette opération.":'Une erreur est survenue. Vérifiez votre connexion et réessayez.'};
+const MSG=e=>{if(!navigator.onLine)return'Vous êtes hors connexion. Cette action nécessite internet.';const m=String(e&&e.message||'');return /duplicate|unique/i.test(m)?'Cette information existe déjà (numéro ou référence de paiement).':/row-level|permission|policy/i.test(m)?"Vous n'avez pas le droit de faire cette opération.":'Une erreur est survenue. Vérifiez votre connexion et réessayez.'};
 const pn=p=>{const d=String(p).replace(/\D/g,'');return d?(d.length==9?'221'+d:d):null};
 const sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
 
 /* ---- Données ---- */
-async function loadP(){P=ck(await sb.rpc('public_board',{p_year:Y,p_month:Mo}))}
+async function loadP(){const key='cp2_'+Y+'_'+Mo;
+ try{P=ck(await sb.rpc('public_board',{p_year:Y,p_month:Mo}));OFF=false;try{localStorage.setItem(key,JSON.stringify(P))}catch(_){}}
+ catch(e){let c=null;try{c=localStorage.getItem(key)}catch(_){}
+  if(c&&(!navigator.onLine||/fetch|network|load failed/i.test(String(e&&e.message)))){P=JSON.parse(c);OFF=true}else throw e}}
 async function loadS(){if(!staff)return;
  const[m,p,e,l]=(await Promise.all([sb.from('members').select('*').order('name'),sb.from('payments').select('*').order('paid_on',{ascending:false}),sb.from('expenses').select('*').order('spent_on',{ascending:false}),sb.from('audit_logs').select('*').order('at',{ascending:false}).limit(40)])).map(ck);
  S={m,p,e,l}}
-async function run(fn){try{await fn();await loadS();await loadP();draw()}catch(e){console.error(e);alert(MSG(e))}}
+async function run(fn){if(!navigator.onLine){alert('Vous êtes hors connexion. Enregistrez cette opération une fois reconnecté.');return}try{await fn();await loadS();await loadP();draw()}catch(e){console.error(e);alert(MSG(e))}}
 function rows(){const k=ym(Y,Mo);return P.members.filter(m=>m.start<=k).map(m=>{const a=amtOf(m),v=+m.paid;return{m,a,v,s:stOf(v,a,Y,Mo)}}).sort((x,y)=>x.s-y.s||x.m.name.localeCompare(y.m.name))}
 const nm=id=>(S.m.find(m=>m.id==id)||{name:'—'}).name;
 
@@ -120,9 +130,9 @@ async function logout(){try{await sb.auth.signOut()}catch(e){}staff=false;S={m:[
 
 /* ---- Structure ---- */
 const NP=[['home','🏠 Accueil'],['spend','🧾 Dépenses']],NS=[['mem','👥 Membres'],['pay','💰 Paiements'],['cash','🏦 Caisse'],['xl','📥 Excel']];
-function draw(){if(!P)return;
+function draw(){if(!P)return;ob.hidden=!(OFF||!navigator.onLine);
  nv.innerHTML=(staff?[...NP,...NS]:NP).map(([k,t])=>{const[i,...n]=t.split(' ');return`<a role="button" tabindex="0" class="${k==view?'on':''}" onclick="view='${k}';draw();scrollTo(0,0)"><span>${i}</span>${n.join(' ')}</a>`}).join('');
- hb.innerHTML=`<button class="btn s" aria-label="Imprimer" onclick="print()">🖨</button>`+(staff?`<button class="btn s" onclick="logout()">⎋ Quitter</button>`:`<button class="btn s" onclick="loginF()">🔒 Gestionnaire</button>`);
+ hb.innerHTML=(IP||IOS?`<button class="btn s" onclick="inst()">📲 Installer</button>`:'')+`<button class="btn s" aria-label="Imprimer" onclick="print()">🖨</button>`+(staff?`<button class="btn s" onclick="logout()">⎋ Quitter</button>`:`<button class="btn s" onclick="loginF()">🔒 Gestionnaire</button>`);
  v.innerHTML=({home,spend,mem,pay,cash,xl})[view]();lab();if(view=='home')list()}
 async function pick(m,y){Mo=m;if(y)Y=y;try{await loadP();draw()}catch(e){alert(MSG(e))}}
 
@@ -199,10 +209,19 @@ function dl(k){let H,R,T;const ph=id=>(S.m.find(m=>m.id==id)||{}).phone||'';
  ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:4,c:0},e:{r:4+R.length,c:H.length-1}})};
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,T);XLSX.writeFile(wb,'CitePort2_'+k+'_'+today()+'.xlsx')}
 
+/* ---- Installation (PWA) et mode hors connexion ---- */
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;if(P)draw()});
+addEventListener('appinstalled',()=>{IP=null;if(P)draw()});
+async function inst(){if(IP){IP.prompt();await IP.userChoice;IP=null;draw()}else info(`<h3>Installer l'application</h3><p>Sur iPhone : touchez le bouton <b>Partager</b> (carré avec une flèche) puis <b>« Sur l'écran d'accueil »</b>.</p>`)}
+addEventListener('offline',()=>{if(P)draw()});
+addEventListener('online',()=>{if(P)pick(Mo)});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(console.error));
+
 /* ---- Démarrage ---- */
 (async()=>{if(!sb){v.innerHTML=emp("Application non configurée : renseignez SBU et SBK (clés Supabase) au début du script de index.html.");return}
  try{await loadP();
   const u=(await sb.auth.getSession()).data.session?.user;
-  if(u&&ck(await sb.from('user_roles').select('role').eq('user_id',u.id).maybeSingle())){staff=true;who=u.email;await loadS()}
+  try{if(u&&navigator.onLine&&ck(await sb.from('user_roles').select('role').eq('user_id',u.id).maybeSingle())){staff=true;who=u.email;await loadS()}}catch(e){console.error(e);staff=false}
   draw()}catch(e){console.error(e);v.innerHTML=emp("Impossible de charger les données. Vérifiez la configuration Supabase et que le script SQL a été exécuté.")}})();
 </script></body></html>
