@@ -1,35 +1,40 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2a6b">
 <title>Gestionnaire Cité Port 2</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
-:root{--navy:#0b2a6b;--blue:#1565d8;--soft:#eaf2ff;--ok:#17883f;--okb:#dff5e6;--wt:#c76b00;--wtb:#ffeccf;--bad:#c62828;--badb:#fde3e3;--line:#d6e2f5;--fg:#12213f;--mut:#5a6b8c}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;color:var(--fg);background:#f5f8fd}
+:root{--navy:#0b2a6b;--blue:#1565d8;--soft:#eaf2ff;--ok:#17883f;--okb:#dff5e6;--wt:#c76b00;--wtb:#ffeccf;--bad:#c62828;--badb:#fde3e3;--line:#d6e2f5;--fg:#12213f;--mut:#5a6b8c;--nav:64px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif;color:var(--fg);background:#f5f8fd;overscroll-behavior-y:none}
 button,input,select{font:inherit}
-input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;background:#fff}
+input,select{width:100%;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:4px;background:#fff}
+input:focus-visible,select:focus-visible,button:focus-visible,#nv a:focus-visible{outline:3px solid #1565d855;outline-offset:1px}
 label{font-size:13px;color:var(--mut);display:block}
-.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer}
-.btn:hover{background:var(--navy)}.btn.g{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.s{padding:5px 10px;font-size:13px}
+.btn{min-height:44px;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;touch-action:manipulation}
+.btn:hover{background:var(--navy)}.btn:active{transform:scale(.98)}.btn.g{background:#fff;color:var(--blue);border:1px solid var(--blue)}.btn.s{min-height:36px;padding:5px 10px;font-size:13px}
 #top{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
-#top img{height:56px;background:#fff;border-radius:10px;padding:3px}#top h1{margin:0;font-size:20px}#top small{opacity:.85}
+#top img{height:56px;background:#fff;border-radius:10px;padding:3px}#top h1{margin:0;font-size:20px;line-height:1.2}#top small{opacity:.85}
 #top .t{flex:1;min-width:0}#hb{display:flex;gap:6px;flex-wrap:wrap}#hb .btn{background:#ffffff26;border:1px solid #fff6;color:#fff}
-#nv{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 10px;position:sticky;top:0;z-index:5}
+#nv{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:#fff;border-bottom:1px solid var(--line);padding:0 10px;position:sticky;top:0;z-index:5}
+#nv::-webkit-scrollbar{display:none}
 #nv a{padding:12px 14px;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;color:var(--mut)}
+#nv a span{margin-right:6px}
 #nv a.on{color:var(--blue);border-color:var(--blue);font-weight:700}
 main{max-width:1100px;margin:0 auto;padding:16px 14px calc(30px + env(safe-area-inset-bottom))}
 h2{margin:0 0 4px;color:var(--navy)}h3{margin:0 0 10px;color:var(--navy);font-size:16px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 2px #0b2a6b0d}
 .card small{color:var(--mut)}.card b{display:block;font-size:22px;color:var(--navy)}.card.ok b{color:var(--ok)}.card.wt b{color:var(--wt)}.card.bd b{color:var(--bad)}
-.pan{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;overflow:auto}
+.pan{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;overflow:auto;box-shadow:0 1px 2px #0b2a6b0d}
 table{width:100%;border-collapse:collapse}th{background:var(--navy);color:#fff;text-align:left;padding:9px;font-size:13px;white-space:nowrap}
 td{padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}td.n,th.n{text-align:right}
 .b{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-right:6px}
 .b0{background:var(--okb);color:var(--ok)}.b1{background:var(--soft);color:var(--blue)}.b2{background:var(--wtb);color:var(--wt)}.b3{background:var(--badb);color:var(--bad)}.b4{background:#eee;color:#666}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:10px 0}
-.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 13px;cursor:pointer;white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;margin:10px 0;-webkit-overflow-scrolling:touch}.chips::-webkit-scrollbar{display:none}
+.chip{min-height:40px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 14px;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
 .ch{display:flex;gap:4px;align-items:flex-end}.ch>div{flex:1;text-align:center;font-size:11px;color:var(--mut);cursor:pointer;border-radius:8px;padding:2px}
 .ch>div.on{background:var(--soft);color:var(--blue);font-weight:700}
@@ -37,20 +42,35 @@ td{padding:9px;border-bottom:1px solid var(--line);white-space:nowrap}td.n,th.n{
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:130px}
 .empty{text-align:center;color:var(--mut);padding:24px}.lg{font-size:12px;color:var(--mut);margin-top:6px}
 #mo{position:fixed;inset:0;background:#0a1a4a88;display:grid;place-items:center;padding:14px;z-index:20}
-#mo .w{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:520px;max-height:92vh;overflow:auto;display:grid;gap:10px}
+#mo .w{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;overflow:auto;display:grid;gap:10px}
 @media(max-width:800px){
-body{font-size:16px}#top img{height:46px}#top h1{font-size:16px}
-input,select{font-size:16px;padding:12px}.btn{padding:12px 16px}.btn.s{padding:9px 12px;font-size:14px}
+body{font-size:16px}
+#top{padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));gap:10px;position:sticky;top:0;z-index:6}
+#top img{height:40px}#top h1{font-size:15px}#top small{display:none}#hb .btn.s{min-height:40px;min-width:44px}
+input,select{font-size:16px;padding:12px}.btn{padding:12px 16px}.btn.s{min-height:40px;padding:9px 12px;font-size:14px}
+/* navigation en bas, façon application */
+#nv{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:10;gap:0;padding:0 0 env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--line);box-shadow:0 -2px 10px #0b2a6b1a;justify-content:space-around}
+#nv a{flex:1;min-width:58px;height:var(--nav);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;font-size:11px;border-bottom:0;border-top:3px solid transparent}
+#nv a span{margin:0;font-size:20px;line-height:1}#nv a.on{border-color:var(--blue)}
+main{padding:12px 12px calc(var(--nav) + 24px + env(safe-area-inset-bottom))}
 .cards{grid-template-columns:1fr 1fr;gap:8px}.card{padding:10px}.card b{font-size:17px}.pan{padding:12px}.row>*{min-width:100%}
+.chips{margin:8px -12px;padding:0 12px 4px}
 table,tbody{display:block}table tr:first-child:has(th){display:none}
-table tr{display:block;border:1px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:10px;background:#fbfdff}
-td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:5px 0;white-space:normal;text-align:right}
-td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}td:empty{display:none}
-#mo{align-items:end;padding:0}#mo .w{max-width:none;border-radius:18px 18px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}}
-@media print{#nv,#hb,.chips,.btn{display:none!important}#top{background:#fff;color:#000}}
+table tr{display:block;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:#fbfdff}
+td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:6px 0;white-space:normal;text-align:right}
+td:first-child{font-weight:700;color:var(--navy);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:2px}
+td::before{content:attr(data-l);color:var(--mut);font-size:13px;font-weight:400;text-align:left}td:empty{display:none}
+td:first-child::before{display:none}
+td:last-child:has(.btn){display:block}td:last-child .btn{width:100%}
+#mo{align-items:end;padding:0}
+#mo .w{max-width:none;border-radius:18px 18px 0 0;padding:20px 16px 0;max-height:90vh;max-height:90dvh}
+#mo .w>.row:last-child,#mo .w>.btn:last-child{position:sticky;bottom:0;background:#fff;padding:10px 0 calc(12px + env(safe-area-inset-bottom));margin-top:4px;border-top:1px solid var(--line)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{#nv,#hb,.chips,.btn{display:none!important}#top{background:#fff;color:#000;position:static}main{padding-bottom:10px}}
 </style></head><body>
-<header id="top"><img src="logo.png" alt="Port autonome de Dakar"><div class="t"><h1>GESTIONNAIRE CITÉ PORT 2</h1><small>Solidarité · Transparence · Développement</small></div><div id="hb"></div></header>
-<nav id="nv"></nav>
+<header id="top"><img src="logo.png" alt="Port autonome de Dakar" onerror="this.style.display='none'"><div class="t"><h1>GESTIONNAIRE CITÉ PORT 2</h1><small>Solidarité · Transparence · Développement</small></div><div id="hb"></div></header>
+<nav id="nv" aria-label="Navigation principale"></nav>
 <main id="v"><div class="empty">Chargement…</div></main>
 <div id="mo" hidden></div>
 
@@ -87,10 +107,12 @@ const nm=id=>(S.m.find(m=>m.id==id)||{name:'—'}).name;
 function modal(h,fn){mo.innerHTML=`<form class="w">${h}<div class="row"><button type="button" class="btn g" onclick="mo.hidden=true">Annuler</button><button class="btn">Valider</button></div></form>`;mo.hidden=false;
  mo.firstChild.onsubmit=e=>{e.preventDefault();if(fn(new FormData(e.target))!==false)mo.hidden=true}}
 function info(h){mo.innerHTML=`<div class="w">${h}<button class="btn" onclick="mo.hidden=true">Fermer</button></div>`;mo.hidden=false;lab()}
+mo.addEventListener('click',e=>{if(e.target===mo)mo.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')mo.hidden=true});
 function lab(){document.querySelectorAll('#v table,#mo table').forEach(t=>{if(!t.rows[0]||!t.rows[0].querySelector('th'))return;const hs=[...t.rows[0].cells].map(c=>c.textContent);[...t.rows].forEach(r=>[...r.cells].forEach((c,i)=>{if(c.tagName=='TD')c.dataset.l=hs[i]||''}))})}
 
 /* ---- Connexion gestionnaire ---- */
-function loginF(){modal(`<h3>Espace gestionnaire</h3><label>E-mail<input name="e" type="email" autocomplete="username" required></label><label>Mot de passe<input name="p" type="password" autocomplete="current-password" required></label>`,f=>{
+function loginF(){modal(`<h3>Espace gestionnaire</h3><label>E-mail<input name="e" type="email" autocomplete="username" inputmode="email" required></label><label>Mot de passe<input name="p" type="password" autocomplete="current-password" required></label>`,f=>{
  (async()=>{try{const u=ck(await sb.auth.signInWithPassword({email:f.get('e').trim(),password:f.get('p')})).user;
   if(!ck(await sb.from('user_roles').select('role').eq('user_id',u.id).maybeSingle())){await sb.auth.signOut();alert("Ce compte n'a pas les droits de gestion.");return}
   staff=true;who=u.email;await loadS();draw()}catch(e){console.error(e);alert('E-mail ou mot de passe incorrect.')}})()})}
@@ -99,8 +121,8 @@ async function logout(){try{await sb.auth.signOut()}catch(e){}staff=false;S={m:[
 /* ---- Structure ---- */
 const NP=[['home','🏠 Accueil'],['spend','🧾 Dépenses']],NS=[['mem','👥 Membres'],['pay','💰 Paiements'],['cash','🏦 Caisse'],['xl','📥 Excel']];
 function draw(){if(!P)return;
- nv.innerHTML=(staff?[...NP,...NS]:NP).map(([k,t])=>`<a class="${k==view?'on':''}" onclick="view='${k}';draw()">${t}</a>`).join('');
- hb.innerHTML=`<button class="btn s" onclick="print()">🖨</button>`+(staff?`<button class="btn s" onclick="logout()">⎋ Quitter</button>`:`<button class="btn s" onclick="loginF()">🔒 Gestionnaire</button>`);
+ nv.innerHTML=(staff?[...NP,...NS]:NP).map(([k,t])=>{const[i,...n]=t.split(' ');return`<a role="button" tabindex="0" class="${k==view?'on':''}" onclick="view='${k}';draw();scrollTo(0,0)"><span>${i}</span>${n.join(' ')}</a>`}).join('');
+ hb.innerHTML=`<button class="btn s" aria-label="Imprimer" onclick="print()">🖨</button>`+(staff?`<button class="btn s" onclick="logout()">⎋ Quitter</button>`:`<button class="btn s" onclick="loginF()">🔒 Gestionnaire</button>`);
  v.innerHTML=({home,spend,mem,pay,cash,xl})[view]();lab();if(view=='home')list()}
 async function pick(m,y){Mo=m;if(y)Y=y;try{await loadP();draw()}catch(e){alert(MSG(e))}}
 
@@ -117,7 +139,7 @@ function home(){const r=rows(),att=sum(r,x=>x.a),enc=sum(r,x=>x.v),rest=sum(r,x=
 <div class="card"><small>Total des dépenses</small><b>${F(P.total_out)}</b></div><div class="card ok"><small>Solde de la caisse</small><b>${F(sol)}</b></div></div>
 <div class="pan"><h3>Évolution de l'année ${Y} (touchez un mois)</h3><div class="ch">${P.series.map((s,i)=>`<div class="${i+1==Mo?'on':''}" onclick="pick(${i+1})"><div class="p"><i style="height:${s.exp/mx*100}px;background:#9cc2f5"></i><i style="height:${s.got/mx*100}px;background:#2e9e57"></i></div>${MS[i]}</div>`).join('')}</div>
 <div class="lg"><span style="color:#5b94e0">■</span> Attendu &nbsp; <span style="color:#2e9e57">■</span> Encaissé</div></div>
-<div class="pan"><h3>Qui a cotisé en ${MN[Mo-1]} ?</h3><div class="row"><input id="qs" placeholder="Rechercher un membre…" oninput="q=this.value;list()"><select onchange="fs=this.value;list()"><option value="">Tous les statuts</option>${SN.map((n,i)=>`<option value="${i}" ${fs==i?'selected':''}>${n}</option>`).join('')}</select></div><div id="lst"></div></div>`}
+<div class="pan"><h3>Qui a cotisé en ${MN[Mo-1]} ?</h3><div class="row"><input id="qs" type="search" enterkeyhint="search" placeholder="Rechercher un membre…" value="${esc(q)}" oninput="q=this.value;list()"><select onchange="fs=this.value;list()"><option value="">Tous les statuts</option>${SN.map((n,i)=>`<option value="${i}" ${fs==i?'selected':''}>${n}</option>`).join('')}</select></div><div id="lst"></div></div>`}
 function list(){const r=rows().filter(x=>(!q||(x.m.name+x.m.house).toLowerCase().includes(q.toLowerCase()))&&(fs===''||x.s==fs)),L=$('#lst');if(!L)return;
  L.innerHTML=r.length?`<table><tr><th>Membre</th><th>Maison</th><th class="n">Attendu</th><th class="n">Versé</th><th class="n">Reste dû</th><th>Statut</th>${staff?'<th></th>':''}</tr>`+r.map(x=>`<tr><td>${esc(x.m.name)}</td><td>${esc(x.m.house)}</td><td class="n">${F(x.a)}</td><td class="n">${F(x.v)}</td><td class="n">${F(Math.max(x.a-x.v,0))}</td><td>${bd(x.s)}<button class="btn g s" onclick="see('${x.m.id}')">Voir</button></td>${staff?`<td><button class="btn s" onclick="payF('${x.m.id}')">Encaisser</button></td>`:''}</tr>`).join('')+'</table>':emp(P.members.length?'Aucun membre trouvé.':'Aucun membre enregistré pour le moment.');lab()}
 async function see(id){try{const d=ck(await sb.rpc('public_member',{p_id:id,p_year:Y})),a=+d.amount;let tot=0,due=0;
@@ -134,27 +156,27 @@ function spend(){const sol=(+P.settings.initial_balance)+(+P.total_in)-(+P.total
 /* ---- Espace gestionnaire ---- */
 function mem(){return`<div class="pan"><div class="row"><h3 style="flex:3">Membres (${S.m.length})</h3><button class="btn" onclick="addM()">+ Nouveau membre</button></div>
 ${S.m.length?`<table><tr><th>Nom</th><th>Téléphone</th><th>Maison</th><th class="n">Cotisation</th><th>Depuis</th></tr>${S.m.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.phone||'')}</td><td>${esc(m.house)}</td><td class="n">${m.amount>0?F(m.amount):'Montant général'}</td><td>${m.start_month}</td></tr>`).join('')}</table>`:emp('Aucun membre. Ajoutez le premier.')}</div>`}
-function addM(){modal(`<h3>Nouveau membre</h3><label>Nom et prénom<input name="n" required></label><label>Téléphone (facultatif)<input name="p" inputmode="tel"></label><label>N° de maison<input name="h"></label>
-<label>Cotise à partir du mois de<input name="s" type="month" value="${ym(Y,Mo)}" required></label><label>Cotisation spéciale (vide = montant général)<input name="a" type="number" min="0"></label>`,f=>{
+function addM(){modal(`<h3>Nouveau membre</h3><label>Nom et prénom<input name="n" required autocomplete="off"></label><label>Téléphone (facultatif)<input name="p" type="tel" inputmode="tel"></label><label>N° de maison<input name="h"></label>
+<label>Cotise à partir du mois de<input name="s" type="month" value="${ym(Y,Mo)}" required></label><label>Cotisation spéciale (vide = montant général)<input name="a" type="number" inputmode="numeric" min="0"></label>`,f=>{
  const p=pn(f.get('p'));if(p&&p.length<11){alert('Numéro invalide.');return false}
  run(async()=>ck(await sb.from('members').insert({name:f.get('n').trim(),phone:p,house:f.get('h').trim(),amount:+f.get('a')||0,start_month:f.get('s'),active:true})))})}
 function payF(id){if(!P.members.length)return;
  modal(`<h3>Enregistrer un paiement</h3><label>Membre<select name="m">${P.members.map(m=>`<option value="${m.id}" ${m.id==id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>
-<label>Mois payé<input name="k" type="month" value="${ym(Y,Mo)}" required></label><label>Montant reçu (FCFA)<input name="a" type="number" min="1" required></label><label>Date de réception<input name="d" type="date" value="${today()}" required></label>
-<label>Mode<select name="o"><option>Espèces</option><option>Wave</option><option>Orange Money</option><option>Virement bancaire</option><option>Autre</option></select></label><label>Référence (facultatif)<input name="r"></label>`,f=>{
+<label>Mois payé<input name="k" type="month" value="${ym(Y,Mo)}" required></label><label>Montant reçu (FCFA)<input name="a" type="number" inputmode="numeric" min="1" required></label><label>Date de réception<input name="d" type="date" value="${today()}" required></label>
+<label>Mode<select name="o"><option>Espèces</option><option>Wave</option><option>Orange Money</option><option>Virement bancaire</option><option>Autre</option></select></label><label>Référence (facultatif)<input name="r" autocomplete="off"></label>`,f=>{
  const a=+f.get('a'),n=P.members.find(m=>m.id==f.get('m')).name;
  if(!confirm('Confirmer le paiement de '+F(a)+' pour '+n+' ('+f.get('k')+') ?'))return false;
  run(async()=>ck(await sb.from('payments').insert({member_id:f.get('m'),month:f.get('k'),amount:a,paid_on:f.get('d'),mode:f.get('o'),ref:f.get('r').trim()||null})))})}
 function pay(){const s=P.settings;return`<div class="pan"><h3>Paramètres de la cotisation</h3><form class="row" onsubmit="return setS(event)">
-<label>Intitulé<input name="c" value="${esc(s.campaign)}"></label><label>Montant mensuel par membre<input name="a" type="number" min="0" value="${s.amount}"></label>
-<label>Jour limite du mois<input name="d" type="number" min="1" max="31" value="${s.due_day}"></label><label>Solde initial de la caisse<input name="i" type="number" value="${s.initial_balance}"></label><button class="btn">Enregistrer</button></form></div>
+<label>Intitulé<input name="c" value="${esc(s.campaign)}"></label><label>Montant mensuel par membre<input name="a" type="number" inputmode="numeric" min="0" value="${s.amount}"></label>
+<label>Jour limite du mois<input name="d" type="number" inputmode="numeric" min="1" max="31" value="${s.due_day}"></label><label>Solde initial de la caisse<input name="i" type="number" inputmode="numeric" value="${s.initial_balance}"></label><button class="btn">Enregistrer</button></form></div>
 <div class="pan"><div class="row"><h3 style="flex:3">Paiements enregistrés</h3><button class="btn" onclick="payF()">+ Enregistrer un paiement</button></div>
 ${S.p.length?`<table><tr><th>Date</th><th>Membre</th><th>Mois payé</th><th class="n">Montant</th><th>Mode</th><th>Référence</th><th>Saisi par</th></tr>${S.p.map(p=>`<tr><td>${p.paid_on}</td><td>${esc(nm(p.member_id))}</td><td>${p.month}</td><td class="n">${F(p.amount)}</td><td>${esc(p.mode)}</td><td>${esc(p.ref||'')}</td><td>${esc(p.by_name)}</td></tr>`).join('')}</table>`:emp('Aucun paiement enregistré.')}</div>`}
 function setS(ev){ev.preventDefault();const f=new FormData(ev.target);
  run(async()=>ck(await sb.from('settings').update({campaign:f.get('c'),amount:+f.get('a'),due_day:+f.get('d'),initial_balance:+f.get('i')}).eq('id',1)));return false}
 const CAT=['Jardinage','Nettoyage','Gardiennage','Entretien','Réparations','Travaux','Eau','Électricité','Sécurité','Autres'];
-function addE(){modal(`<h3>Nouvelle dépense</h3><label>Intitulé<input name="t" required></label><label>Catégorie<select name="c">${CAT.map(c=>`<option>${c}</option>`).join('')}</select></label>
-<label>Montant (FCFA)<input name="a" type="number" min="1" required></label><label>Date<input name="d" type="date" value="${today()}" required></label><label>Prestataire / bénéficiaire<input name="b"></label>`,f=>{
+function addE(){modal(`<h3>Nouvelle dépense</h3><label>Intitulé<input name="t" required autocomplete="off"></label><label>Catégorie<select name="c">${CAT.map(c=>`<option>${c}</option>`).join('')}</select></label>
+<label>Montant (FCFA)<input name="a" type="number" inputmode="numeric" min="1" required></label><label>Date<input name="d" type="date" value="${today()}" required></label><label>Prestataire / bénéficiaire<input name="b" autocomplete="off"></label>`,f=>{
  const a=+f.get('a');if(!confirm('Confirmer la dépense de '+F(a)+' ?'))return false;
  run(async()=>ck(await sb.from('expenses').insert({title:f.get('t'),category:f.get('c'),amount:a,spent_on:f.get('d'),payee:f.get('b')})))})}
 function mv(){return[...S.p.map(p=>({d:p.paid_on,t:'Cotisation '+p.month+' — '+nm(p.member_id),i:+p.amount,o:0})),...S.e.map(e=>({d:e.spent_on,t:'Dépense — '+e.title,i:0,o:+e.amount}))].sort((a,b)=>a.d.localeCompare(b.d))}
