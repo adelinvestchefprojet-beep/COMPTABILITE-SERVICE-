@@ -66,6 +66,23 @@ window.payF=function(id){if(!P.members.length)return;
 /* Onglet Paiements : renvoyer un ancien reçu */
 const ancien=pay;
 window.pay=()=>ancien()+(S.p.length?`<div class="pan"><h3>Renvoyer un reçu</h3><table><tr><th>Membre</th><th>Mois</th><th class="n">Montant</th><th></th></tr>${S.p.slice(0,30).map(p=>`<tr><td>${esc(nm(p.member_id))}</td><td>${mois(p.month)}</td><td class="n">${F(p.amount)}</td><td><button class="btn s" onclick="recu('${p.id}')">🧾 Reçu</button></td></tr>`).join('')}</table></div>`:'');
+/* Membres : modifier, supprimer, retirer, réactiver */
+window.mem=()=>`<div class="pan"><div class="row"><h3 style="flex:3">Membres (${S.m.length})</h3><button class="btn" onclick="addM()">+ Nouveau membre</button></div>
+${S.m.length?`<table><tr><th>Nom</th><th>Téléphone</th><th>Maison</th><th class="n">Cotisation</th><th>Depuis</th><th></th></tr>${S.m.map(m=>`<tr><td>${esc(m.name)}${m.active===false?' <span class="b b4">Retiré</span>':''}</td><td>${esc(m.phone||'')}</td><td>${esc(m.house)}</td><td class="n">${m.amount>0?F(m.amount):'Montant général'}</td><td>${m.start_month}</td><td><button class="btn g s" onclick="editM('${m.id}')">✏️ Modifier</button> ${m.active===false?`<button class="btn s" onclick="actifM('${m.id}',true)">↩ Réactiver</button>`:`<button class="btn s" style="background:var(--bad)" onclick="supM('${m.id}')">🗑 Supprimer</button>`}</td></tr>`).join('')}</table>`:emp('Aucun membre. Ajoutez le premier.')}</div>`;
+const REFUS="La base de données a refusé l'opération. Exécutez le script « droits_membres.sql » dans Supabase.";
+const fait=r=>{if(!ck(r).length)alert(REFUS)};
+
+window.editM=id=>{const m=S.m.find(x=>x.id==id);if(!m)return;
+ modal(`<h3>Modifier le membre</h3><label>Nom et prénom<input name="n" required value="${esc(m.name)}"></label><label>Téléphone (facultatif)<input name="p" type="tel" value="${esc(m.phone||'')}"></label><label>N° de maison<input name="h" value="${esc(m.house||'')}"></label>
+<label>Cotise à partir du mois de<input name="s" type="month" required value="${esc(m.start_month)}"></label><label>Cotisation spéciale (vide = montant général)<input name="a" type="number" min="0" value="${m.amount>0?+m.amount:''}"></label>`,f=>{
+ const p=pn(f.get('p'));if(p&&p.length<11){alert('Numéro invalide.');return false}
+ run(async()=>fait(await sb.from('members').update({name:f.get('n').trim(),phone:p,house:f.get('h').trim(),amount:+f.get('a')||0,start_month:f.get('s')}).eq('id',id).select()))})};
+
+window.actifM=(id,oui)=>run(async()=>fait(await sb.from('members').update({active:oui}).eq('id',id).select()));
+
+window.supM=id=>{const m=S.m.find(x=>x.id==id);if(!m)return;
+ run(async()=>{const r=await sb.from('payments').select('id',{count:'exact',head:true}).eq('member_id',id);ck(r);
+  if(r.count){if(confirm(m.name+' a déjà '+r.count+' paiement(s) : la suppression est bloquée pour garder la caisse juste.\n\nLe retirer de la liste des cotisants à la place ?'))await actifM(id,false)}
+  else if(confirm('Supprimer définitivement '+m.name+' ?'))fait(await sb.from('members').delete().eq('id',id).select())})};
 if(P)draw();
 })();
-
