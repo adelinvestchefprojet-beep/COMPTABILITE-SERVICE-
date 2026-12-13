@@ -224,4 +224,6 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
   const u=(await sb.auth.getSession()).data.session?.user;
   try{if(u&&navigator.onLine&&ck(await sb.from('user_roles').select('role').eq('user_id',u.id).maybeSingle())){staff=true;who=u.email;await loadS()}}catch(e){console.error(e);staff=false}
   draw()}catch(e){console.error(e);v.innerHTML=emp("Impossible de charger les données. Vérifiez la configuration Supabase et que le script SQL a été exécuté.")}})();
-</script></body></html>
+</script>
+<script src="recu.js"></script>
+</body></html>
