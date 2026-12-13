@@ -84,5 +84,35 @@ window.supM=id=>{const m=S.m.find(x=>x.id==id);if(!m)return;
  run(async()=>{const r=await sb.from('payments').select('id',{count:'exact',head:true}).eq('member_id',id);ck(r);
   if(r.count){if(confirm(m.name+' a déjà '+r.count+' paiement(s) : la suppression est bloquée pour garder la caisse juste.\n\nLe retirer de la liste des cotisants à la place ?'))await actifM(id,false)}
   else if(confirm('Supprimer définitivement '+m.name+' ?'))fait(await sb.from('members').delete().eq('id',id).select())})};
+/* Export Excel mis en forme (logo et couleurs) */
+let chargement;
+const excel=()=>window.ExcelJS?Promise.resolve():chargement||(chargement=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=ok;s.onerror=()=>{chargement=null;s.remove();ko()};document.head.appendChild(s)}));
+const fond=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}});
+const police=(c,size,bold)=>({name:'Calibri',size:size||11,bold:!!bold,color:{argb:'FF'+c}});
+const trait={style:'thin',color:{argb:'FFD6E2F5'}},bords={top:trait,left:trait,bottom:trait,right:trait};
+
+window.dl=async k=>{let T,H,R,note='';const ph=id=>(S.m.find(m=>m.id==id)||{}).phone||'';
+ const mr=f=>rows().filter(f).map(x=>[x.m.name,ph(x.m.id),x.m.house,x.a,x.v,Math.max(x.a-x.v,0),SN[x.s]]),MH=['Membre','Téléphone','Maison','Attendu','Versé','Reste dû','Statut'];
+ if(k=='all'){T='Liste des membres';H=MH;R=mr(()=>1)}else if(k=='paid'){T='Membres ayant payé';H=MH;R=mr(x=>x.s==0)}else if(k=='late'){T='Membres en retard';H=MH;R=mr(x=>x.s==3)}
+ else if(k=='pay'){T='Journal des paiements';H=['Date','Membre','Mois payé','Montant','Mode','Référence','Saisi par'];R=S.p.map(p=>[date(p.paid_on),nm(p.member_id),mois(p.month),+p.amount,p.mode,p.ref||'',p.by_name||''])}
+ else if(k=='exp'){T='Journal des dépenses';H=['Date','Intitulé','Catégorie','Bénéficiaire','Montant'];R=S.e.map(e=>[date(e.spent_on),e.title,e.category,e.payee||'',+e.amount])}
+ else{T='État de la caisse';let s=+P.settings.initial_balance;note=' · Solde initial : '+F(s);H=['Date','Opération','Entrée','Sortie','Solde'];R=mv().map(x=>[date(x.d),x.t,x.i,x.o,s+=x.i-x.o])}
+ if(!R.length){alert('Aucune donnée à exporter pour le moment.');return}
+ try{await excel()}catch(e){alert('Connexion internet nécessaire pour préparer le fichier Excel.');return}
+ const argent=['Attendu','Versé','Reste dû','Montant','Entrée','Sortie','Solde'],n=H.length;
+ const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet(T,{views:[{state:'frozen',ySplit:5,showGridLines:false}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'5:5',margins:{left:.4,right:.4,top:.5,bottom:.5,header:.2,footer:.2}}});
+ ws.columns=H.map((h,i)=>({width:Math.max(i?14:18,Math.min(42,Math.max(h.length,...R.map(r=>String(r[i]??'').length))+5))}));
+ [['GESTIONNAIRE CITÉ PORT 2',30,police('FFFFFF',18,true),'0B2A6B'],['Port autonome de Dakar — '+T,24,police('FFFFFF',13,true),'1565D8'],['Généré le '+date(today())+' · '+(['all','paid','late'].includes(k)?MN[Mo-1]+' '+Y:'Toutes périodes')+note,22,police('0B2A6B',11),'EAF2FF']].forEach(([t,h,f,c],i)=>{
+  const l=ws.getRow(i+1);l.height=h;for(let j=1;j<=n;j++)l.getCell(j).fill=fond(c);ws.mergeCells(i+1,2,i+1,n);Object.assign(l.getCell(2),{value:t,font:f,alignment:{vertical:'middle',indent:1}})});
+ ['A1','A2','A3'].forEach(a=>ws.getCell(a).fill=fond('FFFFFF'));
+ if(LOGO.complete&&LOGO.width)ws.addImage(wb.addImage({base64:LOGO.src,extension:'png'}),{tl:{col:.15,row:.05},ext:{width:88,height:94}});
+ const ligne=(num,vals,style)=>{const l=ws.getRow(num);l.height=22;vals.forEach((v,i)=>{const c=l.getCell(i+1),m=argent.includes(H[i]);c.value=v;c.border=bords;c.alignment={vertical:'middle',horizontal:m?'right':'left',indent:1};if(typeof v=='number'&&m)c.numFmt='#,##0 "FCFA"';style(c,i,v)})};
+ ligne(5,H,c=>{c.fill=fond('0B2A6B');c.font=police('FFFFFF',11,true)});
+ const statut={[SN[0]]:['DFF5E6','17883F'],[SN[1]]:['EAF2FF','1565D8'],[SN[2]]:['FFECCF','C76B00'],[SN[3]]:['FDE3E3','C62828']};
+ R.forEach((r,j)=>ligne(6+j,r,(c,i,v)=>{const s=H[i]=='Statut'&&statut[v];c.fill=fond(s?s[0]:j%2?'F3F7FE':'FFFFFF');c.font=police(s?s[1]:'12213F',11,!!s)}));
+ const tot=H.map((h,i)=>!i?'TOTAL':h=='Solde'?R[R.length-1][i]:argent.includes(h)?R.reduce((a,r)=>a+r[i],0):'');
+ ligne(6+R.length,tot,c=>{c.fill=fond('17883F');c.font=police('FFFFFF',12,true)});
+ ws.autoFilter={from:{row:5,column:1},to:{row:5+R.length,column:n}};
+ telecharger(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'CitePort2_'+k+'_'+today()+'.xlsx')};
 if(P)draw();
 })();
