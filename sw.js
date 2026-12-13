@@ -1,6 +1,6 @@
 /* Service worker – Gestionnaire Cité Port 2. Changer VERSION à chaque mise à jour de index.html. */
-const VERSION='cp2-v1',CACHE=VERSION;
-const LOCAL=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','logo.png'];
+const VERSION='cp2-v2',CACHE=VERSION;
+const LOCAL=['./','index.html','recu.js','manifest.webmanifest','icon-192.png','icon-512.png','logo.png'];
 const CDN=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all([...LOCAL,...CDN].map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
